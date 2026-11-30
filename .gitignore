@@ -11,7 +11,7 @@ packages/
 .venv*/
 
 logs/
-.tox/
+.coverage
 .pytest_cache/
 *.pyc
 .env

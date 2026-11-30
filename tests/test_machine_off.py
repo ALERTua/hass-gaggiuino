@@ -10,7 +10,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
-from .conftest import FakeMachine, setup_entry
+from .conftest import FakeMachine, get_state, setup_entry
 from .test_entities import ENTITY_IDS
 
 AVAILABILITY = "binary_sensor.gaggiuino_availability"
@@ -24,7 +24,7 @@ async def _next_poll(hass: HomeAssistant) -> None:
 
 
 def _unavailable(hass: HomeAssistant) -> list[str]:
-    return [e for e in OTHERS if hass.states.get(e).state == STATE_UNAVAILABLE]
+    return [e for e in OTHERS if get_state(hass, e).state == STATE_UNAVAILABLE]
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
@@ -38,14 +38,14 @@ async def test_machine_turns_off_and_on(
     await _next_poll(hass)
 
     assert _unavailable(hass) == OTHERS
-    assert hass.states.get(AVAILABILITY).state == "off"
+    assert get_state(hass, AVAILABILITY).state == "off"
 
     machine.online = True
     await _next_poll(hass)
 
     assert _unavailable(hass) == []
-    assert hass.states.get(AVAILABILITY).state == "on"
-    assert hass.states.get("sensor.gaggiuino_profile_id").state == "9"
+    assert get_state(hass, AVAILABILITY).state == "on"
+    assert get_state(hass, "sensor.gaggiuino_profile_id").state == "9"
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
@@ -58,13 +58,13 @@ async def test_setup_while_machine_is_off(
 
     assert entry.state is ConfigEntryState.LOADED
     assert _unavailable(hass) == OTHERS
-    assert hass.states.get(AVAILABILITY).state == "off"
+    assert get_state(hass, AVAILABILITY).state == "off"
 
     machine.online = True
     await _next_poll(hass)
 
     assert _unavailable(hass) == []
-    assert hass.states.get(AVAILABILITY).state == "on"
+    assert get_state(hass, AVAILABILITY).state == "on"
 
 
 async def test_device_card_follows_the_machine(

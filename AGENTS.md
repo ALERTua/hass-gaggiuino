@@ -30,7 +30,7 @@ hass-gaggiuino/
 ├── tests/                        # Tests with pytest-homeassistant-custom-component
 ├── blueprints/                   # Automation blueprints
 ├── config/                       # Development configuration
-└── scripts/                      # Development scripts (develop, lint, setup)
+└── Justfile                      # Recipes for the development tasks, see `just help`
 ```
 
 ## Key Dependencies
@@ -146,11 +146,12 @@ The names are the snake_case fields of the library model. A nested value is a mo
 
 ## Testing
 
-- Run the tests with `uv run pytest tests`. The test package `pytest-homeassistant-custom-component` needs `fcntl`, so the tests run only on Linux: in WSL and in CI.
+- The task runner is [just](https://github.com/casey/just). `just help` lists the recipes.
+- Run the tests with `just test` (in parallel), `just test-serial` (in one process) or `just cov` (with coverage, at least 95%). The test package `pytest-homeassistant-custom-component` needs `fcntl`, so the tests run only on Linux. On Windows, the recipes run them in WSL, in the environment `WSL_VENV` (default `~/.venvs/hass-gaggiuino`) apart from the Windows `.venv`. `WSL_DISTRO` in `.env` picks the distro, and `WSL_UV` gives the path of uv inside WSL (default `~/.local/bin/uv`).
 - A test plays the machine with the `aioclient_mock` fixture: `FakeMachine` in `tests/conftest.py` answers each request from the saved answers in `tests/fixtures/`.
-- The end-to-end tests in `tests/e2e/` (marker `e2e`) set up the integration in Home Assistant against a real machine. The `addopts` of pytest deselect them, so `uv run pytest tests` does not run them. Run them on Linux with `uv run pytest -m e2e tests/e2e`. The machine answers at `GAGGIUINO_BASE_URL` (default `http://gaggiuino.local`). The fixtures in `tests/e2e/conftest.py` let a socket connect only to the address of the machine, and give the session of Home Assistant a DNS resolver on the loop of the test.
+- The end-to-end tests in `tests/e2e/` (marker `e2e`) set up the integration in Home Assistant against a real machine. The `addopts` of pytest deselect them, so `just test` does not run them. Run them with `just test-e2e`. The machine answers at `GAGGIUINO_BASE_URL` (default `http://gaggiuino.local`). The fixtures in `tests/e2e/conftest.py` let a socket connect only to the address of the machine, and give the session of Home Assistant a DNS resolver on the loop of the test.
 - Safety rules of the end-to-end tests: a test writes only the `led` and `display` settings groups, and it selects only another saved profile and back. It never creates or deletes a profile, never calls the firmware update and never touches a shot. Each test that writes reads the raw state first, restores it in a `finally` block and skips when the machine brews, steams or gives hot water. A session fixture makes sure that the profiles and the `led` and `display` groups are the same after the run.
-- Use `scripts/lint` to check code quality
+- Run `just lint` (ruff and ty) and `just pre` (all pre-commit hooks) to check the code.
 
 ## Related Projects
 

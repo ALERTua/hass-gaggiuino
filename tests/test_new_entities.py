@@ -12,7 +12,7 @@ from homeassistant.helpers import entity_registry as er
 
 from custom_components.gaggiuino.const import DOMAIN
 
-from .conftest import ENTRY_ID, FakeMachine, setup_entry
+from .conftest import ENTRY_ID, FakeMachine, get_state, setup_entry
 from .test_entities import ENTITY_IDS
 
 TRANSLATIONS = (
@@ -93,8 +93,9 @@ async def test_new_entities_are_registered(
     assert len(NEW_ENTITIES) == 35
     assert {e.entity_id: e.unique_id for e in entries} == ENTITY_IDS | new_ids
     for entity_id, (_, enabled) in NEW_ENTITIES.items():
-        disabled_by = entity_registry.async_get(entity_id).disabled_by
-        assert (disabled_by is None) is enabled, entity_id
+        entry = entity_registry.async_get(entity_id)
+        assert entry is not None, entity_id
+        assert (entry.disabled_by is None) is enabled, entity_id
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
@@ -135,7 +136,7 @@ async def test_status_sensors_read_their_fields(
         "sensor.gaggiuino_power_line_frequency": "60",
         "sensor.gaggiuino_machine_name": "Test Machine",
     }
-    assert {entity_id: hass.states.get(entity_id).state for entity_id in expected} == (
+    assert {entity_id: get_state(hass, entity_id).state for entity_id in expected} == (
         expected
     )
 
@@ -150,7 +151,7 @@ async def test_binary_sensor_reads_its_field(
     machine.status[field] = True
     await setup_entry(hass)
 
-    states = {e: hass.states.get(e).state for e in BINARY_FIELDS}
+    states = {e: get_state(hass, e).state for e in BINARY_FIELDS}
 
     assert states == {e: "on" if e == entity_id else "off" for e in BINARY_FIELDS}
 
@@ -167,8 +168,8 @@ async def test_fault_reason_attribute(
     )
     await setup_entry(hass)
 
-    thermocouple = hass.states.get("binary_sensor.gaggiuino_thermocouple_fault")
-    pressure = hass.states.get("binary_sensor.gaggiuino_pressure_sensor_fault")
+    thermocouple = get_state(hass, "binary_sensor.gaggiuino_thermocouple_fault")
+    pressure = get_state(hass, "binary_sensor.gaggiuino_pressure_sensor_fault")
 
     assert thermocouple.state == "on"
     assert thermocouple.attributes["reason"] == "open circuit"
@@ -200,9 +201,9 @@ async def test_optional_fields_give_unknown(
         "sensor.gaggiuino_warmup_elapsed",
         "sensor.gaggiuino_warmup_remaining",
     ]
-    assert [hass.states.get(e).state for e in unknown] == ["unknown"] * len(unknown)
-    assert hass.states.get("sensor.gaggiuino_power").state == "4"
-    assert hass.states.get("sensor.gaggiuino_profile_id").state == "9"
+    assert [get_state(hass, e).state for e in unknown] == ["unknown"] * len(unknown)
+    assert get_state(hass, "sensor.gaggiuino_power").state == "4"
+    assert get_state(hass, "sensor.gaggiuino_profile_id").state == "9"
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
@@ -211,7 +212,7 @@ async def test_operation_mode_enum(hass: HomeAssistant, machine: FakeMachine) ->
     machine.status["operationMode"] = "BREW_AUTO"
     await setup_entry(hass)
 
-    state = hass.states.get("sensor.gaggiuino_operation_mode")
+    state = get_state(hass, "sensor.gaggiuino_operation_mode")
     texts = json.loads(TRANSLATIONS.read_text(encoding="utf-8"))["entity"]["sensor"][
         "operation_mode"
     ]["state"]
@@ -229,7 +230,7 @@ async def test_new_operation_mode_is_unknown_mode(
     machine.status["operationMode"] = "SOMETHING_NEW"
     await setup_entry(hass)
 
-    assert hass.states.get("sensor.gaggiuino_operation_mode").state == "unknown"
+    assert get_state(hass, "sensor.gaggiuino_operation_mode").state == "unknown"
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
@@ -243,8 +244,8 @@ async def test_maintenance_sensors(hass: HomeAssistant, machine: FakeMachine) ->
     )
     await setup_entry(hass)
 
-    descale = hass.states.get("sensor.gaggiuino_last_descale")
-    backflush = hass.states.get("sensor.gaggiuino_last_backflush")
+    descale = get_state(hass, "sensor.gaggiuino_last_descale")
+    backflush = get_state(hass, "sensor.gaggiuino_last_backflush")
 
     assert datetime.fromisoformat(descale.state) == datetime(
         2023, 11, 14, 22, 13, 20, tzinfo=UTC
@@ -252,8 +253,8 @@ async def test_maintenance_sensors(hass: HomeAssistant, machine: FakeMachine) ->
     assert datetime.fromisoformat(backflush.state) == datetime(
         2023, 11, 14, 23, 13, 20, tzinfo=UTC
     )
-    assert hass.states.get("sensor.gaggiuino_shots_since_descale").state == "21"
-    assert hass.states.get("sensor.gaggiuino_shots_since_backflush").state == "22"
+    assert get_state(hass, "sensor.gaggiuino_shots_since_descale").state == "21"
+    assert get_state(hass, "sensor.gaggiuino_shots_since_backflush").state == "22"
 
 
 @pytest.mark.parametrize("epoch", [0, 2**62], ids=["never", "out_of_range"])
@@ -267,9 +268,9 @@ async def test_timestamp_without_time_is_unknown(
     )
     await setup_entry(hass)
 
-    assert hass.states.get("sensor.gaggiuino_last_descale").state == "unknown"
-    assert hass.states.get("sensor.gaggiuino_last_backflush").state == "unknown"
-    assert hass.states.get("sensor.gaggiuino_shots_since_descale").state == "11"
+    assert get_state(hass, "sensor.gaggiuino_last_descale").state == "unknown"
+    assert get_state(hass, "sensor.gaggiuino_last_backflush").state == "unknown"
+    assert get_state(hass, "sensor.gaggiuino_shots_since_descale").state == "11"
 
 
 async def test_device_card(
@@ -282,6 +283,7 @@ async def test_device_card(
         (DOMAIN, ENTRY_ID), ENTRY_ID
     )
 
+    assert device is not None
     assert device.sw_version == "c929939"
     assert device.model == "STM32U585-PCB-NCP"
 
@@ -297,5 +299,6 @@ async def test_device_card_while_machine_is_off(
         (DOMAIN, ENTRY_ID), ENTRY_ID
     )
 
+    assert device is not None
     assert device.sw_version is None
     assert device.model == "Gaggiuino"

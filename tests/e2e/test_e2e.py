@@ -108,7 +108,9 @@ async def test_led_light(hass: HomeAssistant, raw: RawMachine) -> None:
             assert await raw.wait_for_group("led", expected), service
             assert state_of(hass, LED) == on_off(expected["state"])
             if "color" in change:
-                rgb = hass.states.get(LED).attributes["rgb_color"]
+                led = hass.states.get(LED)
+                assert led is not None
+                rgb = led.attributes["rgb_color"]
                 assert rgb == (color["R"], color["G"], color["B"])
     finally:
         await raw.restore_group("led", original)

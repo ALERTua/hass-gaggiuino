@@ -1,7 +1,7 @@
 """Platform for Gaggiuino select entities."""
 
 import logging
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING
 
 from gaggiuino_api import ProfileSummary, ReleaseChannel
 from homeassistant.components.select import SelectEntity
@@ -103,12 +103,12 @@ class GaggiuinoReleaseChannelSelect(
     """Representation of a Gaggiuino release channel selector."""
 
     _attr_entity_category = EntityCategory.CONFIG
-    _attr_options: ClassVar[list[str]] = list(RELEASE_CHANNEL_OPTIONS.keys())
 
     def __init__(self, coordinator: GaggiuinoDataUpdateCoordinator) -> None:
         """Initialize the selector."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_release_channel"
+        self._attr_options = list(RELEASE_CHANNEL_OPTIONS.keys())
         self._attr_name = "Release Channel"
         self._attr_has_entity_name = True
         self._attr_translation_key = "release_channel"

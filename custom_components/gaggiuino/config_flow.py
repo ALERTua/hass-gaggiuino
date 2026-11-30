@@ -123,7 +123,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         # noinspection PyTypeChecker
         return self.async_show_form(
             step_id="user",
-            data_schema=STEP_USER_DATA_SCHEMA,
+            data_schema=STEP_USER_DATA_SCHEMA,  # ty: ignore[invalid-argument-type]
             errors=errors,
             description_placeholders=description_placeholders,
         )

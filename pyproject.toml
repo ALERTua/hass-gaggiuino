@@ -14,10 +14,22 @@ dev = [
     "pytest-asyncio",
     "pre-commit-uv",
     "pytest-homeassistant-custom-component",
+    "ruff",
+    "ty",
 ]
 
 [tool.setuptools]
 packages = ["custom_components.gaggiuino"]
+
+[tool.ty.src]
+include = ["custom_components", "tests"]
+
+[tool.ty.rules]
+# Home Assistant declares the state of an entity, for example `is_on`, as a writable
+# `cached_property`, and its entity pattern overrides it with a read-only `@property`.
+incompatible-property-override = "ignore"
+# The entity pattern narrows `entity_description` to the description class of the platform.
+incompatible-mutable-override = "ignore"
 
 [tool.pytest.ini_options]
 minversion = "8.3.5"

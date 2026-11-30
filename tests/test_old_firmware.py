@@ -16,5 +16,6 @@ async def test_old_firmware_stops_setup(
     entry = await setup_entry(hass)
 
     assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert entry.reason is not None
     assert f"firmware {MINIMUM_FIRMWARE} or newer" in entry.reason
     assert "live_power_watts" in entry.reason

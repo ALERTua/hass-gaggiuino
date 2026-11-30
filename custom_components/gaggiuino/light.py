@@ -1,7 +1,7 @@
 """Platform for Gaggiuino light entities."""
 
 import logging
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any
 
 from gaggiuino_api import LedColor
 from homeassistant.components.light import (
@@ -39,13 +39,13 @@ class GaggiuinoLedLight(CoordinatorEntity[GaggiuinoDataUpdateCoordinator], Light
     """Representation of a Gaggiuino LED light."""
 
     _attr_entity_category = EntityCategory.CONFIG
-    _attr_supported_color_modes: ClassVar[set[ColorMode]] = {ColorMode.RGB}
     _attr_color_mode = ColorMode.RGB
 
     def __init__(self, coordinator: GaggiuinoDataUpdateCoordinator) -> None:
         """Initialize the light."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_led"
+        self._attr_supported_color_modes = {ColorMode.RGB}
         self._attr_name = "LED"
         self._attr_has_entity_name = True
         self._attr_translation_key = "led"

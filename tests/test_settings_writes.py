@@ -8,7 +8,7 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
-from .conftest import FakeMachine, setup_entry
+from .conftest import FakeMachine, get_state, setup_entry
 
 WRITES = [
     pytest.param(
@@ -118,7 +118,7 @@ async def test_settings_write(
     )
 
     assert machine.requests("POST", f"settings/{group}") == [expected]
-    state = hass.states.get(entity_id)
+    state = get_state(hass, entity_id)
     assert state.state == new_state
     if "rgb_color" in service_data:
         assert state.attributes["rgb_color"] == tuple(service_data["rgb_color"])
@@ -155,8 +155,8 @@ async def test_two_led_writes_at_once(
     last_post = posts[-1]
     assert last_post["state"] is True
     assert last_post["disco"] is False
-    assert hass.states.get("light.gaggiuino_led").state == "on"
-    assert hass.states.get("switch.gaggiuino_led_disco").state == "off"
+    assert get_state(hass, "light.gaggiuino_led").state == "on"
+    assert get_state(hass, "switch.gaggiuino_led_disco").state == "off"
 
 
 async def test_display_write_keeps_the_other_keys(
@@ -193,4 +193,4 @@ async def test_refused_write_raises(hass: HomeAssistant, machine: FakeMachine) -
             blocking=True,
         )
 
-    assert hass.states.get("number.gaggiuino_steam").state == "125.0"
+    assert get_state(hass, "number.gaggiuino_steam").state == "125.0"

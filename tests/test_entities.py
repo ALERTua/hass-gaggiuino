@@ -4,7 +4,7 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from .conftest import ENTRY_ID, FakeMachine, setup_entry
+from .conftest import ENTRY_ID, FakeMachine, get_state, setup_entry
 
 # The ids of the entities as the integration made them before the move to gaggiuino_api 1.0.
 ENTITY_IDS = {
@@ -88,7 +88,7 @@ async def test_states_come_from_the_fields(
         "switch.gaggiuino_hardware_scales": "off",
         "switch.gaggiuino_bluetooth_scales": "on",
     }
-    assert {entity_id: hass.states.get(entity_id).state for entity_id in expected} == (
+    assert {entity_id: get_state(hass, entity_id).state for entity_id in expected} == (
         expected
     )
 
@@ -101,7 +101,7 @@ async def test_firmware_status_attributes(
     machine.answers["firmware/progress"].update(progress=42, type="F_FS")
     await setup_entry(hass)
 
-    attributes = hass.states.get("sensor.gaggiuino_firmware_status").attributes
+    attributes = get_state(hass, "sensor.gaggiuino_firmware_status").attributes
 
     assert attributes["progress"] == 42
     assert attributes["type"] == "F_FS"
@@ -121,7 +121,7 @@ async def test_light_color(hass: HomeAssistant, machine: FakeMachine) -> None:
     machine.settings["led"]["state"] = True
     await setup_entry(hass)
 
-    assert hass.states.get("light.gaggiuino_led").attributes["rgb_color"] == (9, 0, 9)
+    assert get_state(hass, "light.gaggiuino_led").attributes["rgb_color"] == (9, 0, 9)
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
@@ -130,8 +130,8 @@ async def test_no_latest_shot(hass: HomeAssistant, machine: FakeMachine) -> None
     machine.answers["shots/latest"] = []
     await setup_entry(hass)
 
-    assert hass.states.get("sensor.gaggiuino_latest_shot_id").state == "unknown"
-    assert hass.states.get("sensor.gaggiuino_profile_id").state == "9"
+    assert get_state(hass, "sensor.gaggiuino_latest_shot_id").state == "unknown"
+    assert get_state(hass, "sensor.gaggiuino_profile_id").state == "9"
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
@@ -140,6 +140,6 @@ async def test_latest_shot_not_found(hass: HomeAssistant, machine: FakeMachine) 
     machine.missing.add("shots/latest")
     await setup_entry(hass)
 
-    assert hass.states.get("sensor.gaggiuino_latest_shot_id").state == "unknown"
-    assert hass.states.get("sensor.gaggiuino_profile_id").state == "9"
-    assert hass.states.get("binary_sensor.gaggiuino_availability").state == "on"
+    assert get_state(hass, "sensor.gaggiuino_latest_shot_id").state == "unknown"
+    assert get_state(hass, "sensor.gaggiuino_profile_id").state == "9"
+    assert get_state(hass, "binary_sensor.gaggiuino_availability").state == "on"

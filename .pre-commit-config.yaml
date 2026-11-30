@@ -13,11 +13,18 @@ repos:
     - id: trailing-whitespace
 
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: v0.16.9
+  rev: v0.17.6
   hooks:
     - id: ruff
       args: [ --fix ]
     - id: ruff-format
+
+# The type checker. The rev gives the same ty version as uv.lock, and --locked keeps the lock file as it is.
+- repo: https://github.com/astral-sh/ty-pre-commit
+  rev: v0.0.114
+  hooks:
+    - id: ty
+      args: [ --locked ]
 
 # https://docs.astral.sh/uv/guides/integration/pre-commit/
 - repo: https://github.com/astral-sh/uv-pre-commit

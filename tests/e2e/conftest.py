@@ -81,7 +81,7 @@ async def dns_resolver(disable_mock_zeroconf_resolver: None) -> AsyncIterator[No
     """
     resolver = AsyncResolver()
     # Home Assistant closes its resolver with `real_close` when it stops.
-    resolver.real_close = resolver.close
+    resolver.real_close = resolver.close  # ty: ignore[missing-attribute]
     with patch(
         "homeassistant.helpers.aiohttp_client._async_make_resolver",
         return_value=resolver,

@@ -115,14 +115,14 @@ class GaggiuinoDataUpdateCoordinator(DataUpdateCoordinator[GaggiuinoData]):
             return None
 
     @property
-    def device_info(self) -> dict[str, Any]:
+    def device_info(self) -> dr.DeviceInfo:
         """Return device information about this entity."""
-        info: dict[str, Any] = {
-            "identifiers": {("gaggiuino", self.config_entry.entry_id)},
-            "name": "Gaggiuino",
-            "manufacturer": "Gaggiuino",
-            "model": "Gaggiuino",
-        }
+        info = dr.DeviceInfo(
+            identifiers={("gaggiuino", self.entry.entry_id)},
+            name="Gaggiuino",
+            manufacturer="Gaggiuino",
+            model="Gaggiuino",
+        )
         # Without data (the machine was off at setup) the card keeps the generic values.
         if self.data is not None:
             info["sw_version"] = self.data.status.core_version
@@ -136,7 +136,7 @@ class GaggiuinoDataUpdateCoordinator(DataUpdateCoordinator[GaggiuinoData]):
         off at that time, or that got a firmware update later, changes them after it.
         """
         registry = dr.async_get(self.hass)
-        entry_id = self.config_entry.entry_id
+        entry_id = self.entry.entry_id
         # The entry has one device. Before the entities are added it has none.
         for device in dr.async_entries_for_config_entry(registry, entry_id):
             card = (device.sw_version, device.model)

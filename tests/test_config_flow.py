@@ -6,6 +6,7 @@ from unittest.mock import patch
 import pytest
 from gaggiuino_api import MINIMUM_FIRMWARE
 from homeassistant import config_entries
+from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
@@ -22,7 +23,7 @@ from .conftest import BASE_URL, FakeMachine
 MACHINE_IP = "192.0.2.10"
 
 
-async def _submit_url(hass: HomeAssistant) -> dict:
+async def _submit_url(hass: HomeAssistant) -> ConfigFlowResult:
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
@@ -59,7 +60,9 @@ async def test_flow_old_firmware(hass: HomeAssistant, machine: FakeMachine) -> N
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "unsupported_firmware"}
-    assert result["description_placeholders"]["minimum_firmware"] == "c929939"
+    placeholders = result["description_placeholders"]
+    assert placeholders is not None
+    assert placeholders["minimum_firmware"] == "c929939"
 
 
 async def test_flow_second_entry_of_same_host(
@@ -102,7 +105,7 @@ def _announcement(port: int | None = 80) -> ZeroconfServiceInfo:
     )
 
 
-async def _discover(hass: HomeAssistant, port: int | None = 80) -> dict:
+async def _discover(hass: HomeAssistant, port: int | None = 80) -> ConfigFlowResult:
     return await hass.config_entries.flow.async_init(
         DOMAIN,
         context={"source": config_entries.SOURCE_ZEROCONF},
@@ -110,7 +113,7 @@ async def _discover(hass: HomeAssistant, port: int | None = 80) -> dict:
     )
 
 
-async def _confirm(hass: HomeAssistant, flow_id: str) -> dict:
+async def _confirm(hass: HomeAssistant, flow_id: str) -> ConfigFlowResult:
     with patch("custom_components.gaggiuino.async_setup_entry", return_value=True):
         return await hass.config_entries.flow.async_configure(flow_id, {})
 

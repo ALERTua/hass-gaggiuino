@@ -25,6 +25,7 @@ from homeassistant.const import (
     UnitOfTime,
     UnitOfVolumeFlowRate,
 )
+from homeassistant.helpers.typing import UndefinedType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
@@ -373,7 +374,8 @@ class GaggiuinoSensor(CoordinatorEntity[GaggiuinoDataUpdateCoordinator], SensorE
         super().__init__(coordinator)
         self.entity_description = description
         self._attr_unique_id = f"{coordinator.entry.entry_id}_{description.key}"
-        self._attr_name = description.name
+        if not isinstance(description.name, UndefinedType):
+            self._attr_name = description.name
         self._attr_has_entity_name = True
         self._attr_translation_key = description.translation_key
         self._attr_icon = description.icon
