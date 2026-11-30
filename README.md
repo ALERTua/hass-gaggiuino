@@ -33,7 +33,7 @@ API Library:
 ## Requirements
 
 - Gaggiuino firmware [`c929939`](https://github.com/Zer0-bit/gaggiuino/releases/tag/main-c929939) or newer. An older firmware answers in a format that this version does not support, and the integration names the minimum firmware in its error.
-- Home Assistant `2026.3.0` or newer.
+- Home Assistant `2026.9.0` or newer.
 
 ## Installation
 
