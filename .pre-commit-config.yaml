@@ -25,11 +25,6 @@ repos:
   hooks:
     - id: uv-lock
 
-- repo: https://codeberg.org/lig/todo-md.git
-  rev: v2.0.3
-  hooks:
-    - id: todo-md
-
 - repo: https://github.com/rhysd/actionlint
   rev: v1.7.12
   hooks:
