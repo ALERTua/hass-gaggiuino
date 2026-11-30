@@ -3,7 +3,7 @@
 import logging
 from typing import TYPE_CHECKING, Any
 
-import voluptuous as vol
+import probatio
 from gaggiuino_api import (
     DEFAULT_BASE_URL,
     MINIMUM_FIRMWARE,
@@ -28,9 +28,9 @@ _LOGGER = logging.getLogger(__name__)
 
 HTTP_PORT = 80
 
-STEP_USER_DATA_SCHEMA = vol.Schema(
+STEP_USER_DATA_SCHEMA = probatio.Schema(
     {
-        vol.Required(CONF_URL, default=DEFAULT_BASE_URL): str,
+        probatio.Required(CONF_URL, default=DEFAULT_BASE_URL): str,
     }
 )
 
@@ -123,7 +123,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         # noinspection PyTypeChecker
         return self.async_show_form(
             step_id="user",
-            data_schema=STEP_USER_DATA_SCHEMA,  # ty: ignore[invalid-argument-type]
+            data_schema=STEP_USER_DATA_SCHEMA,
             errors=errors,
             description_placeholders=description_placeholders,
         )
