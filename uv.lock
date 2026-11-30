@@ -1225,7 +1225,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "homeassistant" },
     { name = "pre-commit-uv" },
     { name = "pytest-asyncio" },
     { name = "pytest-homeassistant-custom-component" },
@@ -1238,7 +1237,6 @@ requires-dist = [{ name = "gaggiuino-api", specifier = "==1.0.0" }]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "homeassistant" },
     { name = "pre-commit-uv" },
     { name = "pytest-asyncio" },
     { name = "pytest-homeassistant-custom-component" },

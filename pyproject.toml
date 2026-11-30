@@ -10,7 +10,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "homeassistant",
     "pytest-asyncio",
     "pre-commit-uv",
     "pytest-homeassistant-custom-component",
